@@ -1,0 +1,20 @@
+{
+  "name": "fake-news-detector-backend",
+  "version": "1.0.0",
+  "description": "Backend API for the Fake News Detector app. Runs heuristic + AI-powered credibility analysis on text extracted from text/image/audio/video inputs.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "setup-env": "node scripts/copyEnv.js",
+    "postinstall": "node scripts/copyEnv.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1"
+  }
+}

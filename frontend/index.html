@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fake News Detector</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand-mark">◈ <span>SignalCheck</span></div>
+    <p class="side-caption">WORKSPACE</p>
+    <nav class="side-nav" aria-label="Main navigation">
+      <button class="side-link active" data-view="analyze"><span>⌕</span> Analyze</button>
+      <button class="side-link" data-view="dashboard"><span>▦</span> Dashboard</button>
+      <button class="side-link" data-view="settings"><span>⚙</span> Settings</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <label for="language-select">Language</label>
+      <select id="language-select"><option value="en">English</option><option value="hi">हिन्दी</option><option value="es">Español</option></select>
+      <div class="account-block"><div class="avatar" id="account-avatar">G</div><div class="account-copy"><strong id="account-label">Guest mode</strong><small id="account-email">Sign in for saved work</small></div><button class="account-action" id="account-btn" aria-label="Sign in">↗</button></div>
+    </div>
+  </aside>
+  <main class="workspace">
+  <header class="app-header">
+    <h1>🔍 Fake News Detector</h1>
+    <p class="subtitle">Analyze text, images, audio, or video for signs of misinformation. Every input type is converted to text and run through the same credibility pipeline.</p>
+  </header>
+
+  <section class="view" id="view-dashboard" hidden>
+    <h2>Dashboard</h2><div class="stats-grid"><article class="card"><span>Total analyses</span><strong id="stat-total">0</strong></article><article class="card"><span>Likely real</span><strong id="stat-real">0</strong></article><article class="card"><span>Needs review</span><strong id="stat-review">0</strong></article></div>
+    <div class="card"><div class="row"><h3>Recent analyses</h3><button class="secondary-btn" id="clear-history">Clear history</button></div><div id="history-list">Sign in to sync your analysis history.</div></div>
+    <div class="card"><h3>Trusted source library (RAG)</h3><p class="hint">Add source documents you trust. Matching passages are retrieved and provided to the AI as context. They are evidence to review, not proof of truth.</p><label for="source-title">Source title</label><input id="source-title" placeholder="e.g. Official health department report"><label for="source-content">Source text</label><textarea id="source-content" rows="5" placeholder="Paste a source excerpt or report text..."></textarea><button class="primary-btn" id="add-source">Add source</button><ul id="source-list"></ul></div>
+  </section>
+  <section class="view" id="view-settings" hidden><div class="page-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Settings</h2><p>Manage your account and workspace experience.</p></div></div>
+    <div class="settings-layout"><div class="card settings-card"><h3>Account security</h3><p class="muted">Update your password. Your current password is required.</p><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password"><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" minlength="8"><small class="muted">Use at least 8 characters.</small><button class="primary-btn" id="change-password">Update password</button><p id="password-feedback" class="muted" aria-live="polite"></p></div>
+    <div class="card settings-card"><h3>Workspace</h3><label class="setting-row"><span><strong>Save analyses</strong><small>Keep your results in your account dashboard.</small></span><input type="checkbox" id="setting-save"></label><label class="setting-row"><span><strong>Credibility disclaimer</strong><small>Show the reminder below each result.</small></span><input type="checkbox" id="setting-confirm" checked></label><label for="theme-select">Appearance</label><select id="theme-select"><option value="dark">Dark</option><option value="light">Light</option></select></div></div>
+  </section>
+  <section class="view active" id="view-analyze">
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="text">📝 Text</button>
+    <button class="tab" data-tab="image">🖼️ Image</button>
+    <button class="tab" data-tab="audio">🎵 Audio</button>
+    <button class="tab" data-tab="video">🎬 Video</button>
+  </nav>
+
+  <main class="panels">
+
+    <section class="panel active" id="panel-text">
+      <label for="text-input">Paste an article, headline, or post</label>
+      <textarea id="text-input" rows="8" placeholder="Paste the news text here..."></textarea>
+      <button class="primary-btn" id="analyze-text-btn">Analyze Text</button>
+    </section>
+
+    <section class="panel" id="panel-image">
+      <label for="image-input">Upload an image containing text (screenshot, meme, headline photo)</label>
+      <input type="file" id="image-input" accept="image/*" />
+      <div class="preview" id="image-preview"></div>
+      <div class="progress-row" id="image-progress" hidden>
+        <div class="spinner"></div>
+        <span id="image-progress-label">Running OCR…</span>
+      </div>
+      <label for="image-extracted">Extracted text (editable before analysis)</label>
+      <textarea id="image-extracted" rows="6" placeholder="Extracted text will appear here..."></textarea>
+      <button class="primary-btn" id="analyze-image-btn" disabled>Analyze Image</button>
+    </section>
+
+    <section class="panel" id="panel-audio">
+      <label for="audio-input">Upload an audio clip</label>
+      <input type="file" id="audio-input" accept="audio/*" />
+      <div class="progress-row" id="audio-progress" hidden>
+        <div class="spinner"></div>
+        <span id="audio-progress-label">Loading speech model…</span>
+      </div>
+      <label for="audio-extracted">Transcribed text (editable before analysis)</label>
+      <textarea id="audio-extracted" rows="6" placeholder="Transcript will appear here..."></textarea>
+      <p class="hint">⚠️ In-browser transcription uses a small free model (Whisper-tiny) and works best on clear, short (&lt; 2 min) English speech. Accuracy is limited — always review/edit before analyzing.</p>
+      <button class="primary-btn" id="analyze-audio-btn" disabled>Analyze Audio</button>
+    </section>
+
+    <section class="panel" id="panel-video">
+      <label for="video-input">Upload a video clip</label>
+      <input type="file" id="video-input" accept="video/*" />
+      <div class="progress-row" id="video-progress" hidden>
+        <div class="spinner"></div>
+        <span id="video-progress-label">Extracting audio…</span>
+      </div>
+      <label for="video-extracted">Transcribed text (editable before analysis)</label>
+      <textarea id="video-extracted" rows="6" placeholder="Transcript will appear here..."></textarea>
+      <p class="hint">⚠️ The audio track is extracted in-browser and transcribed with a small free model (Whisper-tiny). Works best on clear speech, short clips, and standard formats (mp4/webm). No on-screen text (OCR) is read from video frames in this version.</p>
+      <button class="primary-btn" id="analyze-video-btn" disabled>Analyze Video</button>
+    </section>
+
+  </main>
+
+  <section class="results" id="results" hidden>
+    <h2>Analysis Result</h2>
+    <div class="verdict-card" id="verdict-card">
+      <div class="verdict-badge" id="verdict-badge">—</div>
+      <div class="score-meter">
+        <div class="score-bar-track">
+          <div class="score-bar-fill" id="score-bar-fill"></div>
+        </div>
+        <span id="score-label">Credibility score: —</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>🤖 AI Reasoning</h3>
+        <p id="ai-summary">—</p>
+        <div class="flag-group">
+          <h4>Red flags</h4>
+          <ul id="ai-red-flags"></ul>
+        </div>
+        <div class="flag-group">
+          <h4>Supporting signals</h4>
+          <ul id="ai-support-flags"></ul>
+        </div>
+        <p class="recommendation" id="ai-recommendation"></p>
+      </div>
+
+      <div class="card">
+        <h3>📊 Heuristic Checks</h3>
+        <ul id="heuristic-list"></ul>
+      </div>
+    </div>
+
+    <p class="disclaimer" id="disclaimer"></p>
+  </section>
+  </section>
+
+  <dialog id="auth-dialog"><form method="dialog" id="auth-form"><div class="auth-brand">◈ SignalCheck</div><div class="row"><h2 id="auth-heading">Welcome back</h2><button class="close-btn" value="cancel" aria-label="Close">×</button></div><p class="muted" id="auth-subtitle">Sign in to your account to view your saved work.</p><label for="auth-name" id="auth-name-label" hidden>Display name</label><input id="auth-name" autocomplete="name" placeholder="Your name" hidden><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required><label for="auth-confirm" id="auth-confirm-label" hidden>Confirm password</label><input id="auth-confirm" type="password" autocomplete="new-password" placeholder="Repeat your password" hidden><p id="auth-error" class="error-text" aria-live="polite"></p><button type="button" class="primary-btn auth-submit" id="auth-submit">Sign in</button><p class="auth-switch"><span id="auth-switch-copy">New to SignalCheck?</span> <button type="button" class="link-btn" id="auth-mode">Create an account</button></p></form></dialog>
+
+  <div class="error-banner" id="error-banner" hidden></div>
+
+  <footer class="app-footer">
+    <span>Backend: <code id="backend-url-label">http://localhost:5050</code></span>
+  </footer>
+  </main>
+</div>
+
+<!-- Client-side OCR for images -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"></script>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Backend",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "cmd /d /c \"cd /d ${workspaceFolder}\\backend && node server.js\""
+    },
+    {
+      "name": "Run Frontend",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "cmd /d /c \"cd /d ${workspaceFolder}\\frontend && python -m http.server 5500\""
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Run Full Stack",
+      "configurations": [
+        "Run Backend",
+        "Run Frontend"
+      ]
+    }
+  ]
+}
