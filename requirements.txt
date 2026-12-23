@@ -1,0 +1,10 @@
+matplotlib
+numpy
+pandas
+scikit-learn
+streamlit
+pytesseract
+Pillow
+opencv-python-headless
+SpeechRecognition
+pydub
